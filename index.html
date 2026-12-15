@@ -19,7 +19,7 @@ button,input,textarea,select{font:inherit;color:inherit;border-radius:0}
 .b:active,.b.on{background:#000;color:#fff}
 .b.on:hover{background:#000}
 .b:disabled{color:#999;border-color:#999;background:#fff;cursor:default}
-.b:focus-visible,input:focus-visible,textarea:focus-visible,.lnk:focus-visible,.sw:focus-visible,#home:focus-visible{outline:var(--l) solid #000;outline-offset:2px}
+.b:focus-visible,input:focus-visible,textarea:focus-visible,.lnk:focus-visible,.sw:focus-visible{outline:var(--l) solid #000;outline-offset:2px}
 .ic{width:var(--c);padding:0}
 .ic svg{width:calc(var(--c)*.62);height:calc(var(--c)*.62);fill:none;stroke:currentColor;stroke-width:1}
 .ic svg *{vector-effect:non-scaling-stroke}
@@ -45,11 +45,6 @@ header{flex:none;display:flex;flex-wrap:wrap;align-items:center;gap:var(--s) cal
 .sp{flex:1}
 .mut{color:#999;white-space:nowrap}
 h1{font-size:calc(var(--fs)*1.15);font-weight:700;letter-spacing:.02em}
-#home{display:inline-flex;align-items:center;gap:var(--s);height:var(--c);color:#000;text-decoration:none}
-#home:hover{color:#888}
-#home:active{color:#000}
-#home svg{width:calc(var(--c)*.4);height:calc(var(--c)*.4);fill:none;stroke:currentColor;stroke-width:1}
-#home svg *{vector-effect:non-scaling-stroke}
 input[type=number],input[type=text]{height:var(--c);border:var(--l) solid #000;padding:0 var(--s);background:#fff;min-width:0;font-variant-numeric:tabular-nums}
 input[type=number]{width:calc(var(--c)*2);cursor:ns-resize}
 input[type=number]:focus{cursor:text}
@@ -99,7 +94,7 @@ body.drag #empty,body.drag #grid{outline:calc(var(--l)*2) dashed #000;outline-of
 </head>
 <body>
 <header>
-  <div class="grp f"><a id="home" href="../" title="Zurück zum Hub" hidden><svg viewBox="0 0 10 10" aria-hidden="true"><path d="M6.5 1L2.5 5L6.5 9"/></svg>Hub</a><h1>Font</h1></div>
+  <div class="grp f"><h1>Font</h1></div>
   <button class="b ic" id="open" title="Gescannte Seiten laden, als Bild oder PDF, auch mehrere zugleich" aria-label="Scan laden"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 10V2M5 4.5L8 1.5L11 4.5"/><path d="M2.5 10V13.5H13.5V10"/></svg></button>
   <span class="mut" id="tip"></span>
   <div class="sp"></div>
@@ -111,8 +106,8 @@ body.drag #empty,body.drag #grid{outline:calc(var(--l)*2) dashed #000;outline-of
   <section id="grid" hidden></section>
   <div id="empty"><b>Noch kein Scan</b>
     <ol>
-      <li>Rechts unter Vorlage den Zeichensatz prüfen und die Vorlage als PDF öffnen.</li>
-      <li>Auf DIN A4 oder DIN A3 in Originalgröße drucken, ohne Anpassen an die Seite.</li>
+      <li>Rechts unter Vorlage den Zeichensatz prüfen und die Vorlage als PDF laden.</li>
+      <li>Die PDF selbst auf DIN A4 ausdrucken, in Originalgröße und ohne Anpassen an die Seite.</li>
       <li>Jedes Zeichen mit schwarzem Stift in sein Feld zeichnen.</li>
       <li>Alle Seiten einscannen, am besten mit 300 dpi, und hierher ziehen. Ein Foto bei gutem Licht geht auch.</li>
     </ol></div>
@@ -127,7 +122,7 @@ body.drag #empty,body.drag #grid{outline:calc(var(--l)*2) dashed #000;outline-of
       <button class="b" data-p="erweitert" title="Klein und viele weitere Satz- und Sonderzeichen">Erweitert</button></div></div>
     <textarea id="chars" spellcheck="false" aria-label="Zeichensatz" title="Alle Zeichen, die in der Vorlage stehen sollen. Reihenfolge wie eingegeben, Leerzeichen und doppelte Zeichen fallen weg"></textarea>
     <div id="cinfo" class="mut"></div>
-    <div class="row"><button class="b" id="t4" title="Vorlage als PDF für DIN A4 öffnen, in Originalgröße drucken">DIN A4</button><button class="b" id="t3" title="Vorlage als PDF für DIN A3 öffnen, sie ist um den Faktor 1,41 größer">DIN A3</button><button class="b" id="tp" hidden title="Vorlage auf dem gewählten Drucker drucken, DIN A4 in Originalgröße, DIN A3 vergrößert">Drucken</button></div>
+    <div class="row"><button class="b" id="t4" title="Vorlage als PDF für DIN A4 laden, zum Ausdrucken in Originalgröße">Vorlage laden (PDF)</button></div>
   </div>
   <div class="sec">
     <h2>Scans</h2>
@@ -240,14 +235,14 @@ function pageStream(chars,p){
       line(x,y+G.LAB+G.CAP,x+G.CW,y+G.LAB+G.CAP,.85);line(x,y+G.LAB+G.BASE,x+G.CW,y+G.LAB+G.BASE,.85)
     }else rect(x+.3,y+.3,G.CW-.6,G.CH-.6,.94)}
   return c.join('\n')}
-function templatePDF(chars,paper){
-  const k=paper==='A3'?Math.SQRT2:1,mb=paper==='A3'?'0 0 841.89 1190.55':'0 0 595.276 841.89';
+function templatePDF(chars){
+  const mb='0 0 595.276 841.89';
   const objs={1:'<</Type/Catalog/Pages 2 0 R>>',
     3:'<</Type/Font/Subtype/Type1/BaseFont/Helvetica/Encoding/WinAnsiEncoding>>',
     4:'<</Type/Font/Subtype/Type1/BaseFont/Helvetica-Bold/Encoding/WinAnsiEncoding>>'};
   const kids=[];let n=5;
   for(let p=0;p<nPages(chars.length);p++){
-    let s=pageStream(chars,p);if(k!==1)s=`q ${k.toFixed(5)} 0 0 ${k.toFixed(5)} 0 0 cm\n${s}\nQ`;
+    const s=pageStream(chars,p);
     objs[n]=`<</Length ${s.length}>>\nstream\n${s}\nendstream`;
     objs[n+1]=`<</Type/Page/Parent 2 0 R/MediaBox[${mb}]/Contents ${n} 0 R/Resources<</Font<</F1 3 0 R/F2 4 0 R>>>>>>`;
     kids.push(n+1);n+=2}
@@ -734,7 +729,7 @@ const $=s=>document.querySelector(s);
 const E0=makeEngine(),DEF=E0.DEFAULT,PRE=E0.PRESETS;
 const NUM={thr:[-60,60],noise:[0,30],smooth:[0,10],weight:[-25,60],scale:[30,250],rotate:[-45,45],slant:[-30,45],sb:[-100,400],track:[-200,400],space:[0,1200]};
 const ls={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
-let S=E0.norm(ls.get('font.cfg',{})),R=null,size=ls.get('font.size',72),seq=0,timer=0,HUB=false;
+let S=E0.norm(ls.get('font.cfg',{})),R=null,size=ls.get('font.size',72),seq=0,timer=0;
 let CH=E0.normChars(ls.get('font.chars',PRE.standard)),HASH=0;
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 function toast(t){const e=$('#toast');e.textContent=t;e.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>e.hidden=true,5000)}
@@ -773,23 +768,12 @@ async function applyChars(){
 $('#chars').addEventListener('input',e=>{CH=E0.normChars(e.target.value);clearTimeout(applyChars.t);applyChars.t=setTimeout(applyChars,400)});
 $('#chars').addEventListener('blur',()=>{$('#chars').value=CH.join('')});
 document.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{CH=E0.normChars(PRE[b.dataset.p]);$('#chars').value=CH.join('');applyChars()});
-function pdfOf(paper){return new Blob([E0.templatePDF(CH,paper)],{type:'application/pdf'})}
-function openPdf(paper){
+function downloadPdf(){
   if(!CH.length){toast('Der Zeichensatz ist leer.');return}
-  const url=URL.createObjectURL(pdfOf(paper));
-  if(!window.open(url,'_blank')){const a=document.createElement('a');a.href=url;a.download='Font-Vorlage-'+paper+'.pdf';a.click()}
-  setTimeout(()=>URL.revokeObjectURL(url),60000)}
-$('#t4').onclick=()=>openPdf('A4');$('#t3').onclick=()=>openPdf('A3');
-$('#tp').onclick=async()=>{
-  try{
-    if(!CH.length)throw new Error('Der Zeichensatz ist leer.');
-    const s=await (await fetch('../status',{cache:'no-store'})).json();
-    if(s.error)throw new Error(s.error);
-    if(!s.printer)throw new Error('Kein Drucker gewählt. Bitte oben rechts in der Kopfzeile einen Drucker wählen.');
-    if(!s.paper)throw new Error('Der Streifendrucker druckt kein DIN A4. Bitte einen anderen Drucker wählen.');
-    const r=await fetch('print?layout=page',{method:'POST',body:pdfOf(s.paper)});
-    toast(r.ok?'Vorlage in DIN '+s.paper+' gesendet':await r.text())}
-  catch(e){toast(e.message)}};
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([E0.templatePDF(CH)],{type:'application/pdf'}));
+  a.download='Font-Vorlage-A4.pdf';a.click();
+  setTimeout(()=>URL.revokeObjectURL(a.href),60000)}
+$('#t4').onclick=downloadPdf;
 
 /* ---------- Zahlenfelder zum Ziehen ---------- */
 function scrub(el,min,max){
@@ -944,8 +928,6 @@ $('#save').onclick=async()=>{
 
 /* ---------- Start ---------- */
 (async()=>{
-  try{const s=await fetch('../status',{cache:'no-store'});if(s.ok){const j=await s.json();if(j&&('layout' in j||'printer' in j||'error' in j)){HUB=true}}}catch(e){}
-  $('#home').hidden=!HUB;$('#tp').hidden=!HUB;
   $('#chars').value=CH.join('');sync();await applyChars()})();
 </script>
 </body>
